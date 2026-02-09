@@ -1,0 +1,9 @@
+.parent{
+    background-color: red;
+    height: 100vh;
+}
+
+.messages{
+    background-color: aqua;
+    height: 85%;
+}

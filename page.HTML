@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini GPT Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 10px;
+        }
+
+        .user {
+            color: blue;
+            font-weight: bold;
+        }
+
+        .bot {
+            color: green;
+        }
+
+        #input-container {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ccc;
+            background-color: #fff;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        #send-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chat-box">
+        <!-- Les messages apparaîtront ici -->
+    </div>
+
+    <div id="input-container">
+        <input type="text" id="user-input" placeholder="Écris ton message..." />
+        <button id="send-btn">Envoyer</button>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+            messageDiv.textContent = text;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight; // Scroll vers le bas
+        }
+
+        sendBtn.addEventListener('click', async () => {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user'); // afficher le message de l'utilisateur
+            userInput.value = '';
+
+            // Appel API backend pour générer la réponse (à remplacer par ton endpoint FastAPI)
+            try {
+                const response = await fetch('http://127.0.0.1:8000/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: text, max_tokens: 100 })
+                });
+
+                const data = await response.json();
+                // console.log(data)
+                addMessage(data, 'bot'); // afficher la réponse du mini-GPT
+            } catch (err) {
+                console.error(err);
+                addMessage("Erreur : impossible de contacter le serveur.", 'bot');
+            }
+        });
+
+        // Permet d'envoyer avec la touche Enter
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+    </script>
+
+</body>
+</html>
